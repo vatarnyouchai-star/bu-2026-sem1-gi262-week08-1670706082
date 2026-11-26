@@ -22,7 +22,7 @@ namespace Solution
             inventory = GetComponent<Inventory>();
             moveAction = InputSystem.actions.FindAction("Move");
             fireAction = InputSystem.actions.FindAction("Attack");
-
+            actionHistoryManager.SaveStateForUndo(new Vector2(positionX, positionY));
         }
 
         public void Update()
@@ -33,12 +33,13 @@ namespace Solution
                 return;
             }
 
-            if (moveAction.triggered)
+            if (moveAction != null && moveAction.triggered)
             {
                 Move(moveAction.ReadValue<Vector2>());
             }
+
             Keyboard keyboard = Keyboard.current;
-            bool firePressed = fireAction.triggered;
+            bool firePressed = fireAction != null && fireAction.triggered;
             if (keyboard != null)
             {
                 firePressed |= keyboard.eKey.wasPressedThisFrame;
@@ -57,6 +58,10 @@ namespace Solution
             {
                 actionHistoryManager.UndoLastMove(this);
             }
+            if (keyboard.xKey.wasPressedThisFrame)
+            {
+                actionHistoryManager.RedoLastMove(this);
+            }
             if (keyboard.qKey.wasPressedThisFrame)
             {
                 actionHistoryManager.StartAutoMoveSequence(this);
@@ -67,7 +72,7 @@ namespace Solution
             base.Move(direction);
             mapGenerator.MoveEnemies();
             // Save the state AFTER the move
-            Vector2 newPosition = new Vector2(this.positionX, this.positionY);
+      
         }
 
         public void UseFireStorm()

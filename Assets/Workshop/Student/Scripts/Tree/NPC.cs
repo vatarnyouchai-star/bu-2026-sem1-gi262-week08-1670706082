@@ -5,15 +5,16 @@ using UnityEngine;
 public class NPC : Identity
 {
     public DialogueUI dialogueUI;
-    public DialogueSequen sequen;
+    public DialogueSequen dialogueSeauen;
     public bool canTalk = true;
 
     public override bool Hit()
     {
-        // µ√«® Õ∫«Ë“ºŸÈ‡≈Ëπ¡’‰Õ‡∑Á¡∑’ËµÈÕß°“√À√◊Õ‰¡Ë
+        // ‡∏ï‡∏£‡∏ß‡∏à‡∏™‡∏≠‡∏ö‡∏ß‡πà‡∏≤‡∏ú‡∏π‡πâ‡πÄ‡∏•‡πà‡∏ô‡∏°‡∏µ‡πÑ‡∏≠‡πÄ‡∏ó‡πá‡∏°‡∏ó‡∏µ‡πà‡∏ï‡πâ‡∏≠‡∏á‡∏Å‡∏≤‡∏£‡∏´‡∏£‡∏∑‡∏≠‡πÑ‡∏°‡πà
         if (canTalk)
         {
-            dialogueUI.Setup(sequen);
+            dialogueUI.Setup(dialogueSeauen);
+            dialogueSeauen.dialogueUI = dialogueUI;
             return false;
         }
         else

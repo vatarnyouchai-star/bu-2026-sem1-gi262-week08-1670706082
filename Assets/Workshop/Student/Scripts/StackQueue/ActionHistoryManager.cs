@@ -8,54 +8,54 @@ namespace Solution
     {
         // 1. Undo System using Stack
         private Stack<Vector2> undoStack = new Stack<Vector2>();
-
+        private Stack<Vector2> redoStack = new Stack<Vector2>();
         // 2. Auto-Move System using Queue
         private Queue<Vector2> autoMoveQueue = new Queue<Vector2>();
 
         #region "This Is undoStack Function"
 
-        public void SetUPStartPosition(OOPPlayer player)
-        {
-            Vector2 startPos = new Vector2(player.positionX, player.positionY);
-            SaveStateForUndo(startPos);
-        }
         /// Saves the current player state (position) to the undo stack.
         public void SaveStateForUndo(Vector2 currentPosition)
         {
-            // Only push a state if it's different from the last saved state 
-            // (optional optimization, but good practice for movement)
-            if (undoStack.Count == 0 || !undoStack.Peek().Equals(currentPosition))
+            // Only push a state if it's different from the last saved state
+            undoStack.Push(currentPosition);
+
+            if (redoStack.Count > 0)
             {
-                undoStack.Push(currentPosition);
-                Debug.Log($"State saved: Position {currentPosition}. Stack size: {undoStack.Count}");
+                redoStack.Clear();
+                Debug.Log("stack cleared.");
             }
+            // (optional optimization, but good practice for movement)
+
         }
         /// Reverts the player's state to the previous one using the undo stack.
         /// </summary>
         public void UndoLastMove(OOPPlayer player)
         {
+            if (undoStack.Count <= 1)
+            {
+                return;
+            }
             // Need at least two states: the current one, and the one to revert to.
-            if (undoStack.Count > 1)
+            Vector2 currentState = undoStack.Pop();
+            redoStack.Push(currentState);
+
+            Vector2 previousState = undoStack.Peek();
+            player.UpdatePosition((int)previousState.x, (int)previousState.y);
+        }
+        public void RedoLastMove(OOPPlayer player)
+        {
+            // Need at least two states: the current one, and the one to revert to.
+            if (redoStack.Count == 0)
             {
-                // Pop the current state
-                undoStack.Pop();
-
-                // Peek at the previous state
-                Vector2 previousState = undoStack.Peek();
-
-                // Revert the player's position
-                transform.position = previousState;
-
-                int toX = (int)transform.position.x;
-                int toY = (int)transform.position.y;
-
-                player.UpdatePosition(toX, toY);
-                Debug.Log($"Undo successful! Reverted to position: {previousState}. Stack size: {undoStack.Count}");
+                return;
             }
-            else
-            {
-                Debug.Log("Cannot undo: No previous states saved.");
-            }
+            Vector2 stateToRedo = redoStack.Pop();
+            undoStack.Push(stateToRedo);
+            Debug.Log("Redo" + stateToRedo);
+
+            player.UpdatePosition((int)stateToRedo.x, (int)stateToRedo.y);
+
         }
         #endregion
 
@@ -63,43 +63,38 @@ namespace Solution
 
         public void StartAutoMoveSequence(OOPPlayer player)
         {
-            List<Vector2> sequence = new List<Vector2>
-            {
-                Vector2.right,
-                Vector2.right,
-                Vector2.up,
-                Vector2.left,
-                Vector2.up,
-                Vector2.down
-            };
-            StartCoroutine(ProcessAutoMoveSequence(sequence, player));
-        }
-        public IEnumerator ProcessAutoMoveSequence(List<Vector2> moves, OOPPlayer player)
-        {
-            player.isAutoMoving = true;
+            //create a sample sequence of moves
+            // 1. prepare the Queue with the sequence of moves
+            Vector2[] moves = {
+        Vector2.right,
+        Vector2.right,
+        Vector2.up,
+        Vector2.left,
+        Vector2.up,
+        Vector2.down,
+    };
 
-            // 1. เตรียม Queue: ล้าง Queue เดิมและเพิ่มลำดับการเคลื่อนที่ใหม่
-            autoMoveQueue.Clear();
-            foreach (var move in moves)
+            foreach (Vector2 move in moves)
             {
                 autoMoveQueue.Enqueue(move);
             }
-
+            // Start the coroutine to process the auto-move sequence
+            StartCoroutine(ProcessAutoMoveSequence(player));
+        }
+        public IEnumerator ProcessAutoMoveSequence(OOPPlayer player)
+        {
+            player.isAutoMoving = true;
             Debug.Log($"Auto-move sequence started with {autoMoveQueue.Count} steps.");
 
-            // 2. ประมวลผล Queue ทีละขั้นตอน
+            // 2. process the Queue step-by-step
+
             while (autoMoveQueue.Count > 0)
             {
-                // ดึงทิศทางถัดไปจาก Queue (Dequeue)
                 Vector2 nextDirection = autoMoveQueue.Dequeue();
-
-                // ทำการเคลื่อนที่ (สมมติว่า TryMove() หรือ Move() คือเมธอดที่ใช้)
                 player.Move(nextDirection);
-
-                // รอ (Yield) เป็นเวลา moveDelay วินาที ก่อนดำเนินการขั้นตอนถัดไป
-                // ทำให้เห็นการเคลื่อนที่ทีละขั้นตอน
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSeconds(0.5f); // Initial delay before starting
             }
+
             player.isAutoMoving = false;
             Debug.Log("Auto-move sequence finished.");
         }

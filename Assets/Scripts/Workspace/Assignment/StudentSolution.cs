@@ -1,113 +1,188 @@
+
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Assignment
 {
     public class StudentSolution
     {
+        class Action
+        {
+            public string Name;
+            public int Value;
+        }
+
         #region Lecture
 
-        public int LCT01_RecursiveFactorial(int n)
+        public (int Count, int Popped, int Peek, int CountAfterPeek) LCT01_StackSyntax()
         {
-            return Factorial(n);
+            Stack<int> stack = new Stack<int>();
+
+            stack.Push(1);
+            stack.Push(2);
+            stack.Push(3);
+
+            int count = stack.Count;
+            int popped = stack.Pop();
+            int peek = stack.Peek();
+            int countAfterPeek = stack.Count;
+
+            return (count, popped, peek, countAfterPeek);
         }
 
-        private int Factorial(int n)
+        public (int Count, int Dequeued, int Peek, int CountAfterPeek) LCT02_QueueSyntax()
         {
-            // base case
+            Queue<int> queue = new Queue<int>();
 
-            // recursive case
+            queue.Enqueue(1);
+            queue.Enqueue(2);
+            queue.Enqueue(3);
 
-            return -1;
+            int count = queue.Count;
+            int dequeued = queue.Dequeue();
+            int peek = queue.Peek();
+            int countAfterPeek = queue.Count;
+
+            return (count, dequeued, peek, countAfterPeek);
         }
 
-        public int LCT02_RecursiveFibonacci(int n)
+        public string[] LCT03_ActionStack()
         {
-            return Fibonacci(n);
+            Action action1 = new Action { Name = "Action 1" };
+            Action action2 = new Action { Name = "Action 2" };
+            Action action3 = new Action { Name = "Action 3" };
+
+            Stack<Action> stack = new Stack<Action>();
+
+            stack.Push(action1);
+            stack.Push(action2);
+            stack.Push(action3);
+
+            string[] poppedName = new string[stack.Count];
+
+            for (int i = 0; i < poppedName.Length; i++)
+            {
+                Action popped = stack.Pop();
+                poppedName[i] = popped.Name;
+            }
+
+            return poppedName;
         }
 
-        private int Fibonacci(int n)
+        public string[] LCT04_ActionQueue()
         {
-            // base case
+            Action action1 = new Action { Name = "Action 1" };
+            Action action2 = new Action { Name = "Action 2" };
+            Action action3 = new Action { Name = "Action 3" };
 
-            // recursive case
+            Queue<Action> queue = new Queue<Action>();
 
-            return -1;
-        }
+            queue.Enqueue(action1);
+            queue.Enqueue(action2);
+            queue.Enqueue(action3);
 
-        public int LCT03_RecursiveSumOfOneToN(int n)
-        {
-            return SumOfOneToN(n);
-        }
+            string[] dequeuedName = new string[queue.Count];
 
-        private int SumOfOneToN(int n)
-        {
-            // base case
+            for (int i = 0; i < dequeuedName.Length; i++)
+            {
+                Action dequeued = queue.Dequeue();
+                dequeuedName[i] = dequeued.Name;
+            }
 
-            // recursive case
-
-            return -1;
-        }
-
-        public int LCT04_RecursiveSumOfNumbers(int[] numbers)
-        {
-            return SumOfNumbers(numbers, 0);
-        }
-
-        private int SumOfNumbers(int[] numbers, int index)
-        {
-            // base case
-
-            // recursive case
-
-            return -1;
+            return dequeuedName;
         }
 
         #endregion
 
         #region Assignment
 
-        public int ASN01_RecursivePower(int baseNum, int exponent)
+        public string ASN01_ReverseString(string str)
         {
-            return Power(baseNum, exponent);
+            Stack<char> stack = new Stack<char>();
+
+            foreach (char c in str)
+            {
+                stack.Push(c);
+            }
+
+            string reversed = "";
+
+            while (stack.Count > 0)
+            {
+                reversed += stack.Pop();
+            }
+
+            return reversed;
         }
 
-        private int Power(int baseNum, int exponent)
+        public bool ASN02_StackPalindrome(string str)
         {
-            return -1;
-        }
+            Stack<char> stack = new Stack<char>();
 
-        public bool ASN02_IsPalindrome(string str)
-        {
-            return IsPalindrome(str, 0, str.Length - 1);
-        }
+            foreach (char c in str)
+            {
+                stack.Push(c);
+            }
 
-        private bool IsPalindrome(string str, int start, int end)
-        {
-            return false;
-        }
+            string reversed = "";
 
-        public int ASN03_RecursiveGCD(int a, int b)
-        {
-            return GCD(a, b);
-        }
+            while (stack.Count > 0)
+            {
+                reversed += stack.Pop();
+            }
 
-        private int GCD(int a, int b)
-        {
-            return -1;
-        }
-
-        public int ASN04_RecursiveBinarySearch(int[] arr, int target)
-        {
-            return BinarySearch(arr, target, 0, arr.Length - 1);
-        }
-
-        private int BinarySearch(int[] arr, int target, int low, int high)
-        {
-            return -1;
+            return str == reversed;
         }
 
         #endregion
 
+        #region Extra
+
+        public bool EX01_ParenthesesChecker(string str)
+        {
+            Stack<char> stack = new Stack<char>();
+
+            foreach (char c in str)
+            {
+                // เก็บวงเล็บเปิด
+                if (c == '(' || c == '[' || c == '{')
+                {
+                    stack.Push(c);
+                }
+                // ตรวจสอบวงเล็บปิด
+                else if (c == ')' || c == ']' || c == '}')
+                {
+                    // ถ้าไม่มีวงเล็บเปิดให้จับคู่
+                    if (stack.Count == 0)
+                    {
+                        return false;
+                    }
+
+                    char opening = stack.Pop();
+
+                    // ตรวจสอบว่าจับคู่ถูกต้องหรือไม่
+                    if (c == ')' && opening != '(')
+                    {
+                        return false;
+                    }
+
+                    if (c == ']' && opening != '[')
+                    {
+                        return false;
+                    }
+
+                    if (c == '}' && opening != '{')
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            // ต้องไม่มีวงเล็บเปิดเหลืออยู่
+            return stack.Count == 0;
+        }
+
+        #endregion
     }
 }
